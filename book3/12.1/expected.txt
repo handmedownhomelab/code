@@ -1,0 +1,7 @@
+# expected.txt: destinations each agent machine SHOULD talk to (Agents for Your Hand-Me-Down Lab, 12.3)
+# One per line: a host name (from TLS SNI or DNS) or an address. Lines starting with # are comments.
+# Copy into the digest's state folder (default ~/.agent-digest/expected.txt).
+10.20.3.140          # GPU tower: local model server
+api.anthropic.com    # cloud model, if the agent uses one
+archive.ubuntu.com   # OS updates
+security.ubuntu.com

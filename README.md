@@ -43,6 +43,10 @@ Introduction and Chapter 1 are a free sample:
 | [`11.4/kismet-hop-watch`](11.4/kismet-hop-watch) + `.service` / `.timer` | 11.4 | Puts the channel list back when Kismet drops it, and pushes a heartbeat to Uptime Kuma only while capture is healthy |
 | [`11.4/kismet-log-maintenance.sh`](11.4/kismet-log-maintenance.sh) | 11.4 | Prunes Kismet's per-run logs, where logrotate can't |
 
+## Book 3: Agents for Your Hand-Me-Down Lab
+
+The companion files for *Agents for Your Hand-Me-Down Lab* (running AI agents and MCP in your homelab without handing over the keys) are in **[`book3/`](book3/)**, with their own playbooks and errata.
+
 ## Playbooks and links
 
 - **[`playbooks/`](playbooks/)**: where a section installs something, its

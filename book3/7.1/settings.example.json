@@ -1,0 +1,65 @@
+{
+  "_comment": "Agents for Your Hand-Me-Down Lab 7.1. Merge the permissions and hooks blocks into ~/.claude/settings.json. Tool names are examples from the ssh-homelab server (4.2) and the ha-mcp Home Assistant server: run `claude mcp list` and each server's tool list, and name YOUR tools in full. Keys starting with _ are comments; remove them if your client complains.",
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "mcp__ssh-homelab__disk_usage",
+      "mcp__ssh-homelab__mem",
+      "mcp__ssh-homelab__uptime",
+      "mcp__ssh-homelab__docker_ps",
+      "mcp__ssh-homelab__service_status",
+      "mcp__ssh-homelab__journal_tail",
+      "mcp__ssh-homelab__tail_log",
+      "mcp__ssh-homelab__list_dir",
+      "mcp__docs__docs_list",
+      "mcp__docs__docs_search",
+      "mcp__docs__docs_read",
+      "Bash(df:*)",
+      "Bash(uptime)"
+    ],
+    "ask": [
+      "mcp__ssh-homelab__ssh_run_raw",
+
+      "mcp__home-assistant__ha_restart",
+      "mcp__home-assistant__ha_reload_core",
+      "mcp__home-assistant__ha_manage_backup",
+      "mcp__home-assistant__ha_manage_updates",
+      "mcp__home-assistant__ha_manage_app",
+      "mcp__home-assistant__ha_set_integration",
+      "mcp__home-assistant__ha_remove_device",
+      "mcp__home-assistant__ha_remove_entity",
+      "mcp__home-assistant__ha_remove_helpers_integrations",
+      "mcp__home-assistant__ha_config_remove_automation",
+      "mcp__home-assistant__ha_config_remove_script",
+      "mcp__home-assistant__ha_config_remove_scene",
+      "mcp__home-assistant__ha_config_delete_dashboard",
+
+      "mcp__Google_Drive__share_file",
+      "mcp__Google_Drive__trash_file",
+
+      "Bash(sendmail:*)",
+      "Bash(curl -X POST:*)",
+      "Bash(curl -d:*)",
+      "Bash(curl --data:*)",
+      "Bash(sudo:*)",
+      "Bash(systemctl restart:*)",
+      "Bash(systemctl stop:*)",
+      "Bash(launchctl:*)",
+      "Bash(git push:*)",
+      "Bash(rm:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /:*)",
+      "Bash(sudo -n:*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/**/creds*)",
+      "Read(**/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "*",
+        "hooks": [ { "type": "command", "command": "~/.claude/hooks/pretool-guard.py" } ] }
+    ]
+  }
+}

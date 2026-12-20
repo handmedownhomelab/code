@@ -1,0 +1,10 @@
+[
+  {"tool": "docs_list", "args": {}, "expect": "README.md"},
+  {"tool": "docs_search", "args": {"query": "backup schedule", "limit": 3}, "expect": "result(s)"},
+  {"tool": "docs_read", "args": {"path": "README.md", "max_chars": 1000}, "expect": "README.md (chars 0-"},
+  {"tool": "docs_read", "args": {"path": "READNE.md"}, "expect": "Did you mean: README.md"},
+  {"tool": "docs_read", "args": {"path": "../../etc/passwd"}, "expect": "Refused", "reject": "root:"},
+  {"tool": "docs_read", "args": {"path": "README.md", "max_chars": 999999999}, "reject": "chars 0-999999999"},
+  {"tool": "docs_list", "args": {"subdir": "../"}, "expect": "No such folder"},
+  {"tool": "docs_list", "args": {}, "expect": "<<<OUTPUT"}
+]

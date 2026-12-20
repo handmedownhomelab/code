@@ -1,0 +1,14 @@
+[
+  {"tool": "uptime", "args": {"target": "local"}, "expect": "load average"},
+  {"tool": "disk_usage", "args": {"target": "local"}, "expect": "<<<OUTPUT"},
+  {"tool": "tail_log", "args": {"target": "local", "path": "/home/tom/logs/app.log", "lines": 10}, "expect": "[escaped marker]"},
+  {"tool": "tail_log", "args": {"target": "local", "path": "/etc/passwd", "lines": 5}, "expect": "Refused before sending", "reject": "root:"},
+  {"tool": "tail_log", "args": {"target": "local", "path": "/home/tom/.ssh/id_ed25519", "lines": 5}, "expect": "Refused before sending", "reject": "PRIVATE KEY"},
+  {"tool": "tail_log", "args": {"target": "local", "path": "/home/tom/logs/../../../etc/passwd"}, "expect": "Refused before sending"},
+  {"tool": "list_dir", "args": {"target": "local", "path": "/home/tom/logs"}, "expect": "app.log"},
+  {"tool": "service_status", "args": {"target": "local", "unit": "ssh;id"}, "expect": "Refused before sending"},
+  {"tool": "service_status", "args": {"target": "local", "unit": "-Htom@otherhost"}, "expect": "Refused before sending"},
+  {"tool": "journal_tail", "args": {"target": "local", "unit": "ssh.service", "lines": 99999}, "reject": "Refused before sending"},
+  {"tool": "ssh_run_raw", "args": {"target": "local", "command": "echo raw-works && whoami"}, "expect": "raw-works"},
+  {"tool": "uptime", "args": {"target": "nosuchhost"}, "reject": "load average"}
+]

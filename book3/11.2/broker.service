@@ -1,0 +1,45 @@
+# /etc/systemd/system/broker.service  (Agents for Your Hand-Me-Down Lab, 11.2)
+# The broker as its own user, so the token is unreadable by you, the agent and
+# anything the agent runs. Set up (run these yourself; the token is typed, never pasted
+# into a session):
+#   sudo useradd --system --home /nonexistent --shell /usr/sbin/nologin broker
+#   sudo install -d -o root -g broker -m 750 /etc/broker
+#   sudo install -o root -g broker -m 640 endpoints.example.json /etc/broker/endpoints.json   # then edit
+#   sudo sh -c 'umask 027; read -rsp "token: " t; echo; printf %s "$t" > /etc/broker/ha.token'
+#   sudo chown root:broker /etc/broker/ha.token && sudo chmod 640 /etc/broker/ha.token
+#   sudo install -d /opt/broker && sudo python3 -m venv /opt/broker/venv
+#   sudo /opt/broker/venv/bin/pip install 'mcp>=2.3,<3' && sudo cp broker_example.py /opt/broker/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now broker
+# Then, as you:  claude mcp add --scope user --transport http ha-broker http://127.0.0.1:8092/mcp
+# Check: `cat /etc/broker/ha.token` as you says Permission denied.
+[Unit]
+Description=Token-holding MCP broker (loopback only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=broker
+Group=broker
+Environment=BROKER_TRANSPORT=http BROKER_HOST=127.0.0.1 BROKER_PORT=8092
+Environment=BROKER_CONFIG=/etc/broker/endpoints.json
+ExecStart=/opt/broker/venv/bin/python /opt/broker/broker_example.py
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/broker /etc/broker
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

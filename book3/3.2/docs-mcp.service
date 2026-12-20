@@ -1,0 +1,38 @@
+# /etc/systemd/system/docs-mcp.service  (Agents for Your Hand-Me-Down Lab, 3.2)
+# Install: create the user first:  sudo useradd --system --home /nonexistent --shell /usr/sbin/nologin docsmcp
+# Code in /opt/docs-mcp (venv in /opt/docs-mcp/venv); docs in /srv/docs, readable by docsmcp.
+[Unit]
+Description=Read-only docs MCP server (loopback only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=docsmcp
+Group=docsmcp
+Environment=DOCS_ROOT=/srv/docs MCP_TRANSPORT=http MCP_HOST=127.0.0.1 MCP_PORT=8091
+Environment=MCP_ALLOWED_HOSTS=docs.home.arpa,127.0.0.1:8091
+ExecStart=/opt/docs-mcp/venv/bin/python /opt/docs-mcp/docs_mcp.py
+Restart=on-failure
+RestartSec=5
+
+# The five lines that turn "the code doesn't write" into "the process can't":
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/docs-mcp /srv/docs
+
+# Optional extra hardening; check with: systemd-analyze security docs-mcp.service
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,68 @@
+#!/bin/bash
+# /usr/local/sbin/sbx-gate  (Agents for Your Hand-Me-Down Lab, 10.5)
+# Forced command for the sandbox key: refuse any session unless egress is
+# positively seen to be blocked.
+#
+# Wire it in with 10-agent-sbx.conf (install-sbx-key.sh does all of this): a
+# root-owned sshd drop-in that reads the sandbox's key from
+# /etc/ssh/authorized_keys/agent-sbx (not from its own ~/.ssh, which code running
+# as the sandbox user could rewrite), runs this gate as a ForceCommand even if
+# the key line lost its command= option, and turns forwarding off. The key line:
+#   restrict,pty,from="127.0.0.1,::1",command="/usr/local/sbin/sbx-gate" ssh-ed25519 AAAA... agent-to-sbx
+#
+# Two probes, and each must be REFUSED QUICKLY (exit 1 from bash's /dev/tcp):
+#   1. an address on the internet (default 1.1.1.1:443);
+#   2. sshd on this VM's own loopback, at the address and port THIS session arrived
+#      on (from SSH_CONNECTION), not a guessed 22: on a non-22 sshd, port 22 would be
+#      refused by the kernel with or without the table, and the gate would pass. The table rejects
+#      loopback for the sandbox user too, and sshd is certainly listening there,
+#      because this very session arrived on it (the key's from="127.0.0.1,::1").
+#      So probe 2 can only be refused if the table is loaded: it's the positive
+#      control that probe 1 lacks (bash also exits 1 for "network unreachable").
+# Any other answer refuses the session:
+#   0 (connected)  -> egress is OPEN.
+#   124 (timeout)  -> can't tell; the probe host may be down or filtered upstream.
+#   anything else  -> the probe itself failed (e.g. 127: no `timeout` binary).
+# So it fails closed: only two fast refusals let a session start.
+# Honest limit: a table that blocked only these two addresses would fool it,
+# which is why the table blocks everything rather than a list.
+#
+# SBX_PROBE_* / SBX_LOOP_* overrides exist for the test script. sshd won't pass
+# them from a client unless AcceptEnv allows it; hard-code them if you want to be sure.
+
+PROBE_HOST="${SBX_PROBE_HOST:-1.1.1.1}"
+PROBE_PORT="${SBX_PROBE_PORT:-443}"
+read -r _ _ SSH_LADDR SSH_LPORT _ <<< "${SSH_CONNECTION-}"
+LOOP_HOST="${SBX_LOOP_HOST:-${SSH_LADDR:-127.0.0.1}}"
+LOOP_PORT="${SBX_LOOP_PORT:-${SSH_LPORT:-}}"
+PROBE_TIMEOUT="${SBX_PROBE_TIMEOUT:-2}"
+
+refuse() {
+    echo "sbx-gate: $1 - refusing session" >&2
+    logger -t sbx-gate "refused session: $1" 2>/dev/null
+    exit 1
+}
+
+probe() {   # probe <label> <host> <port>
+    # host and port go in as arguments, not pasted into the code bash -c runs
+    timeout "$PROBE_TIMEOUT" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$2" "$3" 2>/dev/null
+    local rc=$?
+    case $rc in
+        1)   return 0 ;;
+        0)   refuse "egress is OPEN ($1 $2:$3 connected; egress block not loaded)" ;;
+        124) refuse "egress probe to $1 $2:$3 timed out, so the block can't be confirmed" ;;
+        *)   refuse "egress probe to $1 $2:$3 failed (exit $rc), so the block can't be confirmed" ;;
+    esac
+}
+
+[[ "$LOOP_PORT" =~ ^[0-9]+$ ]] || refuse "no SSH_CONNECTION port, so the loopback control can't be aimed"
+probe internet "$PROBE_HOST" "$PROBE_PORT"
+probe loopback "$LOOP_HOST" "$LOOP_PORT"
+
+case "${SSH_ORIGINAL_COMMAND-}" in
+    "")              exec /bin/bash -l ;;
+    # Debian/Ubuntu path; Fedora/RHEL use /usr/libexec/openssh/sftp-server (grep -i subsystem /etc/ssh/sshd_config)
+    internal-sftp*)  exec /usr/lib/openssh/sftp-server ;;
+    */sftp-server*)  exec /usr/lib/openssh/sftp-server ;;
+    *)               exec /bin/bash -c "$SSH_ORIGINAL_COMMAND" ;;
+esac

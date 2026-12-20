@@ -1,0 +1,20 @@
+#!/usr/sbin/nft -f
+# /etc/nftables.d/agent-sbx-egress.nft  (Agents for Your Hand-Me-Down Lab, 10.3)
+# Reject every NEW outbound connection made by the sandbox user, IPv4 and IPv6,
+# loopback included. Replies on connections made TO the sandbox (the agent's own
+# SSH session) still pass. Every other user is untouched.
+# Both rules name the sandbox user: packets with no socket (kernel resets) have no
+# owner, so a "meta skuid !=" rule can't match them and they would hit the reject.
+# Its own inet table, so ufw/firewalld reloading their rules leave it alone.
+# Change "agent-sbx" to your sandbox user's name.
+
+table inet agent_sbx
+delete table inet agent_sbx
+
+table inet agent_sbx {
+    chain output {
+        type filter hook output priority filter; policy accept;
+        meta skuid "agent-sbx" ct state established,related accept
+        meta skuid "agent-sbx" counter reject
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ha-broker",
+  "base_url": "http://10.20.3.172:8123",
+  "token": {"file": "/etc/broker/ha.token"},
+  "endpoints": {
+    "ha_config":       {"path": "/api/config", "doc": "Home Assistant version, location settings and loaded components."},
+    "porch_light":     {"path": "/api/states/light.porch", "doc": "State of the porch light."},
+    "automation_list": {"path": "/api/states", "doc": "Every automation and whether it's on.", "filter_prefix": "automation."}
+  }
+}

@@ -1,0 +1,17 @@
+# /etc/systemd/system/sbx-egress.service  (Agents for Your Hand-Me-Down Lab, 10.3)
+# Loads the sandbox egress block at boot, before the agent starts.
+# Check it:   sudo nft list table inet agent_sbx      (the counter shows rejected packets)
+[Unit]
+Description=Block outbound network for the agent sandbox user
+After=nftables.service network-pre.target
+Before=network-online.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/agent-sbx-egress.nft
+ExecStop=/usr/sbin/nft delete table inet agent_sbx
+
+[Install]
+WantedBy=multi-user.target

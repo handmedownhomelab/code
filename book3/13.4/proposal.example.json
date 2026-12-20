@@ -1,0 +1,17 @@
+{
+  "item": "ids: no agent digest this morning; agent-digest.timer inactive",
+  "runbook": "digest-timer-stopped",
+  "bin": "in",
+  "host": "ids",
+  "checks_run": [
+    "systemctl --user is-active agent-digest.timer -> inactive",
+    "systemctl --user is-enabled agent-digest.timer -> enabled",
+    "journalctl --user -u agent-digest.service -n 20 -> last run exited 0"
+  ],
+  "commands": ["systemctl --user start agent-digest.timer"],
+  "verify": [
+    "systemctl --user is-active agent-digest.timer",
+    "systemctl --user list-timers agent-digest.timer --no-pager"
+  ],
+  "rollback": ["systemctl --user stop agent-digest.timer"]
+}
