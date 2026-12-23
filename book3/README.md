@@ -2,6 +2,8 @@
 
 Scripts, templates and playbooks from *Agents for Your Hand-Me-Down Lab: Running AI agents and MCP in your homelab without handing over the keys* (Book 3). Folders are named after the book's sections; the book's Appendix F is the same index.
 
+New: [Agents for Your Hand-Me-Down Lab](https://leanpub.com/agents-for-your-hand-me-down-lab) is on Leanpub. [Watch the trailer](https://youtu.be/5zoJj4jiLe0).
+
 | Folder | Section | What's in it |
 |---|---|---|
 | [`2.4/`](2.4/) | 2.4 An inventory script, and configs under version control | `mcp-inventory.py`: every MCP server each AI client on the machine can load, secrets masked |
